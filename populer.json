@@ -1,0 +1,371 @@
+{
+  "periode_referensi": "Mei-Okt 2026",
+  "total_produk": 33,
+  "catatan": "Urutan berdasarkan popularitas historis. Angka penjualan dan omzet internal sengaja tidak disertakan.",
+  "top_5": [
+    "Coklat Keju",
+    "Kacang Coklat",
+    "Coklat",
+    "Abon Saos Tomat",
+    "Slice Sisir Cokju"
+  ],
+  "per_kategori": {
+    "Donat": [
+      "Donat Mesis Rainbow",
+      "Donat Keju",
+      "Donat Mesis Coklat"
+    ],
+    "Roti Gurih": [
+      "Abon Saos Tomat",
+      "Roti Goreng Ayamsuir",
+      "Sosis Keju"
+    ],
+    "Roti Manis Isi": [
+      "Coklat Keju",
+      "Kacang Coklat",
+      "Coklat"
+    ],
+    "Roti Spesial": [
+      "Butter Mesis",
+      "Boy",
+      "CumCum Fla"
+    ],
+    "Slice Sisir": [
+      "Slice Sisir Cokju",
+      "Slice Sisir Keju",
+      "Slice Sisir Mesis Coklat"
+    ]
+  },
+  "produk": [
+    {
+      "rank": 1,
+      "rank_kategori": 1,
+      "is_bestseller": true,
+      "id_produk": "P05",
+      "nama_produk": "Coklat Keju",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 6000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 2,
+      "rank_kategori": 2,
+      "is_bestseller": true,
+      "id_produk": "P08",
+      "nama_produk": "Kacang Coklat",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 3,
+      "rank_kategori": 3,
+      "is_bestseller": true,
+      "id_produk": "P04",
+      "nama_produk": "Coklat",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 4,
+      "rank_kategori": 1,
+      "is_bestseller": true,
+      "id_produk": "P01",
+      "nama_produk": "Abon Saos Tomat",
+      "kategori": "Roti Gurih",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 5,
+      "rank_kategori": 1,
+      "is_bestseller": true,
+      "id_produk": "P28",
+      "nama_produk": "Slice Sisir Cokju",
+      "kategori": "Slice Sisir",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 6,
+      "rank_kategori": 4,
+      "is_bestseller": false,
+      "id_produk": "P07",
+      "nama_produk": "Kacang Keju",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 6000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 7,
+      "rank_kategori": 5,
+      "is_bestseller": false,
+      "id_produk": "P11",
+      "nama_produk": "Kacang Merah",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 8,
+      "rank_kategori": 1,
+      "is_bestseller": false,
+      "id_produk": "P03",
+      "nama_produk": "Butter Mesis",
+      "kategori": "Roti Spesial",
+      "harga_jual": 6000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 9,
+      "rank_kategori": 1,
+      "is_bestseller": false,
+      "id_produk": "P23",
+      "nama_produk": "Donat Mesis Rainbow",
+      "kategori": "Donat",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 10,
+      "rank_kategori": 2,
+      "is_bestseller": false,
+      "id_produk": "P29",
+      "nama_produk": "Roti Goreng Ayamsuir",
+      "kategori": "Roti Gurih",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 11,
+      "rank_kategori": 2,
+      "is_bestseller": false,
+      "id_produk": "P25",
+      "nama_produk": "Slice Sisir Keju",
+      "kategori": "Slice Sisir",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 12,
+      "rank_kategori": 3,
+      "is_bestseller": false,
+      "id_produk": "P26",
+      "nama_produk": "Slice Sisir Mesis Coklat",
+      "kategori": "Slice Sisir",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 13,
+      "rank_kategori": 4,
+      "is_bestseller": false,
+      "id_produk": "P27",
+      "nama_produk": "Slice Sisir Gula",
+      "kategori": "Slice Sisir",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 14,
+      "rank_kategori": 6,
+      "is_bestseller": false,
+      "id_produk": "P18",
+      "nama_produk": "Cream Susu Dancow",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 6000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 15,
+      "rank_kategori": 7,
+      "is_bestseller": false,
+      "id_produk": "P15",
+      "nama_produk": "Strawberry",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 16,
+      "rank_kategori": 3,
+      "is_bestseller": false,
+      "id_produk": "P20",
+      "nama_produk": "Sosis Keju",
+      "kategori": "Roti Gurih",
+      "harga_jual": 6000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 17,
+      "rank_kategori": 8,
+      "is_bestseller": false,
+      "id_produk": "P12",
+      "nama_produk": "Nanas",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 18,
+      "rank_kategori": 2,
+      "is_bestseller": false,
+      "id_produk": "P02",
+      "nama_produk": "Boy",
+      "kategori": "Roti Spesial",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 19,
+      "rank_kategori": 9,
+      "is_bestseller": false,
+      "id_produk": "P16",
+      "nama_produk": "Srikaya",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 20,
+      "rank_kategori": 10,
+      "is_bestseller": false,
+      "id_produk": "P10",
+      "nama_produk": "Kacang Hijau",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 21,
+      "rank_kategori": 2,
+      "is_bestseller": false,
+      "id_produk": "P24",
+      "nama_produk": "Donat Keju",
+      "kategori": "Donat",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 22,
+      "rank_kategori": 11,
+      "is_bestseller": false,
+      "id_produk": "P13",
+      "nama_produk": "Durian",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 23,
+      "rank_kategori": 3,
+      "is_bestseller": false,
+      "id_produk": "P21",
+      "nama_produk": "CumCum Fla",
+      "kategori": "Roti Spesial",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 24,
+      "rank_kategori": 4,
+      "is_bestseller": false,
+      "id_produk": "P30",
+      "nama_produk": "Vanilla Oreo",
+      "kategori": "Roti Spesial",
+      "harga_jual": 7000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 25,
+      "rank_kategori": 3,
+      "is_bestseller": false,
+      "id_produk": "P22",
+      "nama_produk": "Donat Mesis Coklat",
+      "kategori": "Donat",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 26,
+      "rank_kategori": 12,
+      "is_bestseller": false,
+      "id_produk": "P06",
+      "nama_produk": "Keju Susu",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 6000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 27,
+      "rank_kategori": 13,
+      "is_bestseller": false,
+      "id_produk": "P09",
+      "nama_produk": "Kacang Ori",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 28,
+      "rank_kategori": 14,
+      "is_bestseller": false,
+      "id_produk": "P19",
+      "nama_produk": "Cream Mocca",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 29,
+      "rank_kategori": 15,
+      "is_bestseller": false,
+      "id_produk": "P17",
+      "nama_produk": "Kelapa",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 30,
+      "rank_kategori": 16,
+      "is_bestseller": false,
+      "id_produk": "P14",
+      "nama_produk": "Blueberry",
+      "kategori": "Roti Manis Isi",
+      "harga_jual": 5000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 31,
+      "rank_kategori": 4,
+      "is_bestseller": false,
+      "id_produk": "P31",
+      "nama_produk": "Roll Abon Sapi Mayo",
+      "kategori": "Roti Gurih",
+      "harga_jual": 10000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 32,
+      "rank_kategori": 5,
+      "is_bestseller": false,
+      "id_produk": "P32",
+      "nama_produk": "Burger Daging",
+      "kategori": "Roti Gurih",
+      "harga_jual": 8000,
+      "daya_tahan_hari": 2
+    },
+    {
+      "rank": 33,
+      "rank_kategori": 5,
+      "is_bestseller": false,
+      "id_produk": "P33",
+      "nama_produk": "Roti Gembong",
+      "kategori": "Roti Spesial",
+      "harga_jual": 13000,
+      "daya_tahan_hari": 2
+    }
+  ]
+}

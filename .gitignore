@@ -1,0 +1,7 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+rag_index.faiss
+rag_chunks.json
+.DS_Store

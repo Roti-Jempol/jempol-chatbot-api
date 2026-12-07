@@ -1,0 +1,15 @@
+{
+  "best_model": "B: TF-IDF kata+char + LogReg",
+  "threshold_default": 0.5,
+  "classes": [
+    "di_luar_topik",
+    "info_toko",
+    "keluhan",
+    "pemesanan",
+    "rekomendasi",
+    "tanya_produk"
+  ],
+  "sklearn_version": "1.6.1",
+  "n_train": 573,
+  "n_test": 60
+}

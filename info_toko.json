@@ -1,0 +1,94 @@
+{
+  "nama_toko": "Jempol Bakery",
+  "kota": "Samarinda",
+  "kontak": {
+    "instagram": "@jempolbakery.smd",
+    "whatsapp": "082323625549",
+    "prioritas_kontak": "Instagram (@jempolbakery.smd) sebagai kanal utama, WhatsApp (082323625549) sebagai alternatif."
+  },
+  "punya_cabang": true,
+  "lokasi": [
+    {
+      "nama": "Cabang 1",
+      "jenis": "cabang",
+      "alamat": "Jln. Gunung Lingai",
+      "patokan": "dekat Kantor Kelurahan Gn. Lingai",
+      "jam_buka": "09.00 - 21.00 WITA",
+      "google_maps_url": null
+    },
+    {
+      "nama": "Cabang 2",
+      "jenis": "cabang",
+      "alamat": "Jln. Mas Penghulu",
+      "patokan": "arah ke Masjid Tua Samarinda, Mangkupalas",
+      "jam_buka": "06.30 - 21.00 WITA",
+      "google_maps_url": null
+    },
+    {
+      "nama": "Mobil Jempol",
+      "jenis": "mobil_roti",
+      "alamat": "Samping kiri Masjid Al Ma'ruf Vorvoo",
+      "patokan": "depan Mall Lembuswana",
+      "jam_buka": "07.00 - 09.00 WITA",
+      "google_maps_url": null
+    },
+    {
+      "nama": "Outlet Jempol",
+      "jenis": "outlet",
+      "alamat": "Jln. Wijaya Kusuma",
+      "patokan": "Warkop Ngopiboss",
+      "jam_buka": "11.00 - 20.00 WITA",
+      "google_maps_url": null
+    },
+    {
+      "nama": "Lapak Jempol",
+      "jenis": "lapak_pagi",
+      "alamat": "Jln. Wijaya Kusuma",
+      "patokan": "Warkop Ngopiboss",
+      "jam_buka": "06.30 - 08.30 WITA",
+      "google_maps_url": null
+    }
+  ],
+  "catatan_operasional": {
+    "hari_minggu": null,
+    "libur_nasional": null,
+    "catatan_realtime": "Untuk kepastian buka di hari Minggu/libur nasional atau perubahan jadwal dan titik mobil roti hari ini, silakan hubungi Instagram @jempolbakery.smd atau WhatsApp 082323625549."
+  },
+  "pembayaran": {
+    "qris": true,
+    "tunai": null,
+    "transfer_bank": null,
+    "catatan": "Pembayaran dapat menggunakan QRIS. Untuk konfirmasi metode pembayaran lain (seperti tunai/transfer), silakan hubungi Instagram @jempolbakery.smd atau WhatsApp 082323625549."
+  },
+  "pemesanan_dan_pengiriman": {
+    "kanal_order": [
+      "Instagram @jempolbakery.smd",
+      "WhatsApp 082323625549"
+    ],
+    "pesan_antar": false,
+    "catatan_pengiriman": "Saat ini Jempol Bakery belum menyediakan layanan pengiriman atau pesan antar. Pemesanan dapat dilakukan melalui Instagram @jempolbakery.smd atau WhatsApp 082323625549 untuk diambil langsung di lokasi.",
+    "pre_order_acara": null
+  },
+  "fasilitas": {
+    "ringkasan": "Layanan tersedia di cabang, outlet, lapak pagi, dan mobil roti (tidak ada fasilitas tambahan khusus).",
+    "tempat_duduk": null,
+    "parkir": null
+  },
+  "info_produk_umum": {
+    "jumlah_produk": 33,
+    "kategori": [
+      "Roti Manis Isi",
+      "Roti Gurih",
+      "Roti Spesial",
+      "Donat",
+      "Slice Sisir"
+    ],
+    "rentang_harga": "Rp5.000 - Rp13.000",
+    "daya_tahan_hari": 2,
+    "tanpa_pengawet": true,
+    "sertifikasi_halal": true,
+    "nomor_sertifikat_halal": null,
+    "kebijakan_stok": "Chatbot tidak mengetahui stok real-time. Untuk cek ketersediaan produk hari ini, silakan hubungi Instagram @jempolbakery.smd atau WhatsApp 082323625549."
+  },
+  "batas_privasi": "Jangan pernah membocorkan data internal seperti omzet, transaksi harian, keuangan, laba, modal, atau sisa stok harian."
+}

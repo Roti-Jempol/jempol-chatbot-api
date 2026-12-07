@@ -1,0 +1,34 @@
+id_produk,nama_produk,kategori,harga_jual,daya_tahan_hari
+P01,Abon Saos Tomat,Roti Gurih,7000,2
+P02,Boy,Roti Spesial,7000,2
+P03,Butter Mesis,Roti Spesial,6000,2
+P04,Coklat,Roti Manis Isi,5000,2
+P05,Coklat Keju,Roti Manis Isi,6000,2
+P06,Keju Susu,Roti Manis Isi,6000,2
+P07,Kacang Keju,Roti Manis Isi,6000,2
+P08,Kacang Coklat,Roti Manis Isi,5000,2
+P09,Kacang Ori,Roti Manis Isi,5000,2
+P10,Kacang Hijau,Roti Manis Isi,5000,2
+P11,Kacang Merah,Roti Manis Isi,5000,2
+P12,Nanas,Roti Manis Isi,5000,2
+P13,Durian,Roti Manis Isi,5000,2
+P14,Blueberry,Roti Manis Isi,5000,2
+P15,Strawberry,Roti Manis Isi,5000,2
+P16,Srikaya,Roti Manis Isi,5000,2
+P17,Kelapa,Roti Manis Isi,5000,2
+P18,Cream Susu Dancow,Roti Manis Isi,6000,2
+P19,Cream Mocca,Roti Manis Isi,5000,2
+P20,Sosis Keju,Roti Gurih,6000,2
+P21,CumCum Fla,Roti Spesial,7000,2
+P22,Donat Mesis Coklat,Donat,5000,2
+P23,Donat Mesis Rainbow,Donat,5000,2
+P24,Donat Keju,Donat,5000,2
+P25,Slice Sisir Keju,Slice Sisir,7000,2
+P26,Slice Sisir Mesis Coklat,Slice Sisir,7000,2
+P27,Slice Sisir Gula,Slice Sisir,7000,2
+P28,Slice Sisir Cokju,Slice Sisir,7000,2
+P29,Roti Goreng Ayamsuir,Roti Gurih,7000,2
+P30,Vanilla Oreo,Roti Spesial,7000,2
+P31,Roll Abon Sapi Mayo,Roti Gurih,10000,2
+P32,Burger Daging,Roti Gurih,8000,2
+P33,Roti Gembong,Roti Spesial,13000,2
