@@ -331,13 +331,15 @@ class RagEngine:
         )
 
         models_to_try = list(
-            dict.fromkeys(m for m in (GEMINI_MODEL, GEMINI_FALLBACK_MODEL, "gemini-2.5-flash-lite") if m)
+            dict.fromkeys(
+                m for m in (GEMINI_MODEL, GEMINI_FALLBACK_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest") if m
+            )
         )
         http = self._get_http()
         for model_name in models_to_try:
             gen_cfg: dict[str, Any] = {
                 "temperature": 0.2,
-                "maxOutputTokens": 400,
+                "maxOutputTokens": 600,
             }
             if "gemini-2.5" in model_name:
                 gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
