@@ -189,6 +189,10 @@ class CatalogService:
 
     def extract_budget(self, raw_text: str) -> Optional[int]:
         low = raw_text.lower()
+        m = re.search(r"\b(\d+(?:[.,]\d+)?)\s*(?:jt|juta)\b", low)
+        if m:
+            return int(round(float(m.group(1).replace(",", ".")) * 1_000_000))
+
         m = re.search(r"\b(\d+(?:[.,]\d+)?)\s*(?:rb|ribu|k)\b", low)
         if m:
             return int(round(float(m.group(1).replace(",", ".")) * 1000))

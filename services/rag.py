@@ -217,7 +217,14 @@ class RagEngine:
                 headers={"x-goog-api-key": GEMINI_API_KEY},
                 json=payload,
             )
-            resp.raise_for_status()
+            if resp.is_error:
+                logger.warning(
+                    "Gemini embedContent HTTP %d (%s): %s",
+                    resp.status_code,
+                    GEMINI_EMBED_MODEL,
+                    resp.text[:300],
+                )
+                return None
             values = resp.json().get("embedding", {}).get("values")
             if not isinstance(values, list):
                 return None
@@ -323,33 +330,57 @@ class RagEngine:
             "JAWABAN ASISTEN:"
         )
 
-        body = {
-            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "temperature": 0.2,
-                "maxOutputTokens": 220,
-            },
-        }
-
-        models_to_try = list(dict.fromkeys([GEMINI_MODEL, GEMINI_FALLBACK_MODEL]))
+        models_to_try = list(
+            dict.fromkeys(m for m in (GEMINI_MODEL, GEMINI_FALLBACK_MODEL, "gemini-2.5-flash-lite") if m)
+        )
         http = self._get_http()
         for model_name in models_to_try:
+            gen_cfg: dict[str, Any] = {
+                "temperature": 0.2,
+                "maxOutputTokens": 400,
+            }
+            if "gemini-2.5" in model_name:
+                gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+
+            body = {
+                "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+                "generationConfig": gen_cfg,
+            }
             try:
                 resp = http.post(
                     f"{GEMINI_API_BASE}/{model_name}:generateContent",
                     headers={"x-goog-api-key": GEMINI_API_KEY},
                     json=body,
                 )
-                resp.raise_for_status()
+                if resp.is_error:
+                    logger.warning(
+                        "Gemini generate HTTP %d (%s): %s",
+                        resp.status_code,
+                        model_name,
+                        resp.text[:300],
+                    )
+                    continue
                 data = resp.json()
                 candidates = data.get("candidates") or []
                 if not candidates:
+                    logger.warning("Gemini generate tanpa candidates (%s): %s", model_name, str(data)[:300])
                     continue
-                parts = candidates[0].get("content", {}).get("parts") or []
-                text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
+                cand = candidates[0]
+                parts = cand.get("content", {}).get("parts") or []
+                text = "".join(
+                    str(p.get("text", ""))
+                    for p in parts
+                    if isinstance(p, dict) and not p.get("thought")
+                ).strip()
                 if text:
                     return text
+                logger.warning(
+                    "Gemini generate respons kosong (%s, finishReason=%s): %s",
+                    model_name,
+                    cand.get("finishReason"),
+                    str(cand)[:300],
+                )
             except Exception as exc:
                 logger.warning("Gemini generate gagal (%s): %s", model_name, exc)
         return None
