@@ -27,6 +27,15 @@ RE_STOK = re.compile(
     r"\b(ready|stok|stock|sisa|masih ada|tinggal berapa|habis|kosong)\b",
     re.IGNORECASE,
 )
+RE_DELIVERY = re.compile(
+    r"\b(delivery|deliv|antar|anter|diantar|dianter|ngantar|nganter|kirim|dikirim|ongkir|"
+    r"gofood|grabfood|shopeefood|cod)\b",
+    re.IGNORECASE,
+)
+RE_PAYMENT = re.compile(
+    r"\b(bayar\w*|pembayaran|qris|transfer|tunai|cash|cashless|ovo|gopay|shopeepay)\b",
+    re.IGNORECASE,
+)
 RE_ALL_MENU = re.compile(
     r"\b(daftar menu|semua menu|menu lengkap|jual apa aja|jual apa saja|"
     r"varian roti|apa saja menunya|ada menu apa)\b",
@@ -54,6 +63,10 @@ CATEGORY_KEYWORDS = {
     "Donat": ["donat", "donut"],
     "Slice Sisir": ["slice sisir", "sisir", "slice"],
 }
+
+
+# Kata generik yang tidak dipakai sebagai kata kunci rasa/varian
+GENERIC_NAME_WORDS = {"roti", "slice", "sisir", "donat", "cream", "goreng", "roll"}
 
 
 def format_rp(amount: int) -> str:
@@ -182,10 +195,53 @@ class CatalogService:
         if matched_by_id:
             return list(matched_by_id.values())[:limit], is_full_menu
 
+        keyword_hits = self._keyword_matches(low)
+        if keyword_hits:
+            return keyword_hits[:limit], is_full_menu
+
         if is_full_menu:
             return self.populer_ranked[:5], True
 
         return [], False
+
+    def _keyword_matches(self, low: str) -> List[dict]:
+        """Cocokkan kata rasa/varian (mis. 'keju', 'kacang') ke produk yang namanya memuat kata itu."""
+        words = set(re.findall(r"[a-z]+", low))
+        vocab = {
+            w
+            for p in self.produk_list
+            for w in p["nama_produk"].lower().split()
+            if len(w) >= 4 and w not in GENERIC_NAME_WORDS
+        }
+        keywords = words & vocab
+        if not keywords:
+            return []
+        name_words = {p["id_produk"]: set(p["nama_produk"].lower().split()) for p in self.produk_list}
+        all_match = [p for p in self.produk_list if keywords <= name_words[p["id_produk"]]]
+        if all_match:
+            return all_match
+        return [p for p in self.produk_list if keywords & name_words[p["id_produk"]]]
+
+    def build_delivery_reply(self, raw_text: str) -> tuple[str, List[dict]]:
+        matched, _ = self.lookup_products(raw_text, limit=3)
+        catatan = self.info_toko.get("pemesanan_dan_pengiriman", {}).get(
+            "catatan_pengiriman",
+            "Saat ini Jempol Bakery belum menyediakan layanan pengiriman atau pesan antar.",
+        )
+        reply = (
+            f"{catatan} Pesanan bisa diambil di Cabang 1 (Jl. Gunung Lingai), Cabang 2 (Jl. Mas Penghulu), "
+            "Outlet/Lapak (Jl. Wijaya Kusuma), atau Mobil Jempol (depan Mall Lembuswana) ya Kak."
+        )
+        if matched:
+            daftar = ", ".join(f"{p['nama_produk']} ({format_rp(p['harga_jual'])})" for p in matched)
+            reply += f" Sebagai info, harga {daftar}."
+        return reply, matched
+
+    def build_payment_reply(self) -> str:
+        return self.info_toko.get("pembayaran", {}).get(
+            "catatan",
+            f"Pembayaran dapat menggunakan QRIS. Info lain silakan hubungi Instagram {IG_HANDLE} atau WhatsApp {WA_NUMBER}.",
+        )
 
     def extract_budget(self, raw_text: str) -> Optional[int]:
         low = raw_text.lower()

@@ -39,8 +39,10 @@ from schemas import (
 from services.catalog import (
     CatalogService,
     RE_ALL_MENU,
+    RE_DELIVERY,
     RE_INTERNAL,
     RE_KOMPETITOR,
+    RE_PAYMENT,
     RE_STOK,
     format_rp,
 )
@@ -217,6 +219,28 @@ def chat(payload: ChatRequest) -> ChatResponse:
             source="guardrail",
         )
 
+    if RE_DELIVERY.search(msg):
+        reply, matched_prods = catalog.build_delivery_reply(msg)
+        items = [ProductItem(nama=p["nama_produk"], harga=int(p["harga_jual"])) for p in matched_prods]
+        return ChatResponse(
+            intent="pemesanan",
+            confidence=0.95,
+            confident=True,
+            reply=reply,
+            items=items,
+            source="guardrail",
+        )
+
+    if RE_PAYMENT.search(msg):
+        return ChatResponse(
+            intent="info_toko",
+            confidence=0.95,
+            confident=True,
+            reply=catalog.build_payment_reply(),
+            items=[],
+            source="guardrail",
+        )
+
     if RE_ALL_MENU.search(msg):
         reply, matched_prods, src = catalog.build_product_reply(msg, rag)
         items = [ProductItem(nama=p["nama_produk"], harga=int(p["harga_jual"])) for p in matched_prods]
@@ -236,6 +260,20 @@ def chat(payload: ChatRequest) -> ChatResponse:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
 
     if confidence < classifier.threshold:
+        # Soft fallback: pesan jelas menyebut produk/varian -> tetap jawab sebagai tanya_produk
+        if intent not in ("keluhan", "di_luar_topik"):
+            probe, _ = catalog.lookup_products(msg, limit=1)
+            if probe:
+                reply, matched_prods, src = catalog.build_product_reply(msg, rag)
+                items = [ProductItem(nama=p["nama_produk"], harga=int(p["harga_jual"])) for p in matched_prods]
+                return ChatResponse(
+                    intent="tanya_produk",
+                    confidence=confidence,
+                    confident=True,
+                    reply=reply,
+                    items=items,
+                    source=src,
+                )
         return ChatResponse(
             intent=intent,
             confidence=confidence,
