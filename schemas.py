@@ -6,7 +6,7 @@ class HealthResponse(BaseModel):
     status: str = Field(..., examples=["ok"])
     model_loaded: bool = Field(..., examples=[True])
     rag_ready: bool = Field(..., examples=[True])
-    rag_mode: str = Field(..., examples=["faiss+gemini"])
+    rag_mode: str = Field(..., examples=["supabase-pgvector+gemini"])
 
 
 class PredictIntentRequest(BaseModel):

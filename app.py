@@ -19,6 +19,7 @@ from config import (
     DEFAULT_THRESHOLD,
     IG_HANDLE,
     INFO_TOKO_PATH,
+    KB_VECTORS_PATH,
     MODEL_INFO_PATH,
     MODEL_PATH,
     POPULER_PATH,
@@ -54,18 +55,30 @@ logging.basicConfig(
 classifier = IntentClassifier(default_threshold=DEFAULT_THRESHOLD)
 catalog = CatalogService()
 rag = RagEngine()
+_loaded = False
 
 
 def load_all() -> None:
+    global _loaded
+    if _loaded:
+        return
     classifier.load(MODEL_PATH, MODEL_INFO_PATH)
     catalog.load(PRODUK_PATH, POPULER_PATH, INFO_TOKO_PATH)
-    rag.initialize(catalog.produk_list, catalog.populer_data, catalog.info_toko)
+    rag.initialize(catalog.produk_list, catalog.populer_data, catalog.info_toko, KB_VECTORS_PATH)
+    _loaded = True
+
+
+# Eager load for serverless environments (e.g. Vercel) where lifespan may be skipped
+load_all()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     load_all()
-    yield
+    try:
+        yield
+    finally:
+        rag.close()
 
 
 app = FastAPI(
@@ -74,7 +87,7 @@ app = FastAPI(
         "REST API layanan chatbot pelanggan untuk UMKM Jempol Bakery (Samarinda) — "
         "Capstone Asah 2026 (A26-CS083)."
     ),
-    version="1.1.0",
+    version="2.0.0",
     docs_url=None,
     redoc_url=None,
     lifespan=lifespan,

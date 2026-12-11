@@ -1,39 +1,31 @@
 import json
 import logging
+import math
 from pathlib import Path
 from typing import Any, List, Optional
 
-import numpy as np
+import httpx
 
 from config import (
     GEMINI_API_KEY,
+    GEMINI_EMBED_DIM,
     GEMINI_EMBED_MODEL,
     GEMINI_FALLBACK_MODEL,
     GEMINI_MODEL,
     IG_HANDLE,
-    RAG_CHUNKS_PATH,
-    RAG_INDEX_PATH,
+    KB_VECTORS_PATH,
+    RAG_MATCH_THRESHOLD,
     RAG_TIMEOUT_MS,
+    RAG_TOP_K,
+    SUPABASE_KEY,
+    SUPABASE_RPC_NAME,
+    SUPABASE_URL,
     WA_NUMBER,
 )
 
-try:
-    import faiss
-    HAS_FAISS = True
-except ImportError:
-    faiss = None
-    HAS_FAISS = False
-
-try:
-    from google import genai
-    from google.genai import types as genai_types
-    HAS_GENAI = True
-except ImportError:
-    genai = None
-    genai_types = None
-    HAS_GENAI = False
-
 logger = logging.getLogger("jempol-chatbot-api.rag")
+
+GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
 
 SYSTEM_PROMPT = f"""Kamu adalah asisten virtual resmi UMKM Jempol Bakery Samarinda yang ramah, singkat, jujur, dan membantu.
 
@@ -58,13 +50,37 @@ Asisten: Di Jln. Wijaya Kusuma (Warkop Ngopiboss) ada Lapak Jempol yang buka pag
 """
 
 
+def _l2_normalize(vec: List[float]) -> Optional[List[float]]:
+    """Return L2-normalized float list, or None if vector is empty or zero-norm."""
+    if not vec:
+        return None
+    norm = math.sqrt(sum(v * v for v in vec))
+    if norm <= 0.0:
+        return None
+    return [v / norm for v in vec]
+
+
 class RagEngine:
+    """Lightweight REST-based RAG using Supabase pgvector + local kb_vectors.json fallback."""
+
     def __init__(self) -> None:
-        self.client: Any = None
-        self.index: Any = None
+        self.kb_vectors: List[dict[str, Any]] = []
         self.chunks: List[str] = []
         self.ready: bool = False
         self.mode: str = "template-only"
+        self._use_supabase: bool = False
+        self._http: Optional[httpx.Client] = None
+
+    def _get_http(self) -> httpx.Client:
+        if self._http is None or self._http.is_closed:
+            timeout_sec = max(RAG_TIMEOUT_MS / 1000.0, 1.0)
+            self._http = httpx.Client(timeout=httpx.Timeout(timeout_sec))
+        return self._http
+
+    def close(self) -> None:
+        if self._http is not None and not self._http.is_closed:
+            self._http.close()
+            self._http = None
 
     def build_chunks(
         self,
@@ -124,92 +140,182 @@ class RagEngine:
         )
         return chunks
 
-    def _embed_texts(self, texts: List[str]) -> Optional[np.ndarray]:
-        if not self.client:
-            return None
-        for model_name in [GEMINI_EMBED_MODEL, "gemini-embedding-001"]:
-            try:
-                resp = self.client.models.embed_content(model=model_name, contents=texts)
-                vectors = np.array([e.values for e in resp.embeddings], dtype="float32")
-                norms = np.linalg.norm(vectors, axis=1, keepdims=True)
-                norms = np.where(norms == 0, 1.0, norms)
-                return vectors / norms
-            except Exception as exc:
-                logger.warning("Embedding gagal (%s): %s", model_name, exc)
-        return None
+    def _load_local_vectors(self, kb_vectors_path: Path) -> List[dict[str, Any]]:
+        if not kb_vectors_path.exists():
+            return []
+        try:
+            raw = json.loads(kb_vectors_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            logger.warning("Gagal memuat kb_vectors.json: %s", exc)
+            return []
+
+        if not isinstance(raw, list):
+            return []
+
+        valid: List[dict[str, Any]] = []
+        for item in raw:
+            if not isinstance(item, dict):
+                continue
+            content = str(item.get("content", "")).strip()
+            emb = item.get("embedding")
+            if not content or not isinstance(emb, list) or not emb:
+                continue
+            normed = _l2_normalize([float(x) for x in emb])
+            if normed is None:
+                continue
+            valid.append({
+                "id": item.get("id"),
+                "category": item.get("category", ""),
+                "content": content,
+                "embedding": normed,
+            })
+        return valid
 
     def initialize(
         self,
         produk_list: List[dict],
         populer_data: dict,
         info_toko: dict,
-        index_path: Path = RAG_INDEX_PATH,
-        chunks_path: Path = RAG_CHUNKS_PATH,
+        kb_vectors_path: Path = KB_VECTORS_PATH,
     ) -> None:
         self.chunks = self.build_chunks(produk_list, populer_data, info_toko)
+        self.kb_vectors = self._load_local_vectors(kb_vectors_path)
+        self._use_supabase = bool(SUPABASE_URL and SUPABASE_KEY)
 
-        if not GEMINI_API_KEY or not HAS_GENAI:
+        if not GEMINI_API_KEY:
             self.ready = False
             self.mode = "template-only"
+            logger.info("RAG mode: %s (GEMINI_API_KEY tidak diset)", self.mode)
             return
 
-        try:
-            self.client = genai.Client(api_key=GEMINI_API_KEY)
-        except Exception as exc:
-            logger.warning("Gagal init Gemini client: %s", exc)
-            self.ready = False
-            self.mode = "template-only"
-            return
-
-        if not HAS_FAISS:
-            self.ready = True
-            self.mode = "gemini-direct"
-            return
-
-        if index_path.exists() and chunks_path.exists():
-            try:
-                cached = json.loads(chunks_path.read_text(encoding="utf-8"))
-                if cached == self.chunks:
-                    self.index = faiss.read_index(str(index_path))
-                    self.ready = True
-                    self.mode = "faiss+gemini (cached)"
-                    return
-            except Exception as exc:
-                logger.warning("Cache FAISS gagal dimuat: %s", exc)
-
-        vectors = self._embed_texts(self.chunks)
-        if vectors is not None and len(vectors) == len(self.chunks):
-            index = faiss.IndexFlatIP(vectors.shape[1])
-            index.add(vectors)
-            self.index = index
-            self.ready = True
-            self.mode = "faiss+gemini"
-            try:
-                faiss.write_index(index, str(index_path))
-                chunks_path.write_text(json.dumps(self.chunks, ensure_ascii=False, indent=2), encoding="utf-8")
-            except Exception as exc:
-                logger.warning("Gagal simpan cache FAISS: %s", exc)
+        self.ready = True
+        if self._use_supabase:
+            self.mode = "supabase-pgvector+gemini"
+        elif self.kb_vectors:
+            self.mode = "local-vectors+gemini"
         else:
-            self.ready = True
-            self.mode = "gemini-context-fallback"
+            self.mode = "gemini-direct"
+        logger.info(
+            "RAG mode: %s (local_vectors=%d)",
+            self.mode,
+            len(self.kb_vectors),
+        )
 
-    def retrieve(self, query: str, top_k: int = 4) -> List[str]:
-        if not self.index or not self.client:
-            return self.chunks[:top_k]
-        q_vec = self._embed_texts([query])
-        if q_vec is None:
-            return self.chunks[:top_k]
-        _, indices = self.index.search(q_vec, min(top_k, len(self.chunks)))
-        return [self.chunks[i] for i in indices[0] if 0 <= i < len(self.chunks)]
-
-    def generate(self, user_message: str, structured_context: str) -> Optional[str]:
-        if not self.client or not self.ready:
+    def _embed_query(self, text: str) -> Optional[List[float]]:
+        if not GEMINI_API_KEY:
             return None
 
-        retrieved = self.retrieve(user_message, top_k=4)
+        url = f"{GEMINI_API_BASE}/{GEMINI_EMBED_MODEL}:embedContent"
+        payload = {
+            "model": f"models/{GEMINI_EMBED_MODEL}",
+            "content": {"parts": [{"text": text}]},
+            "outputDimensionality": GEMINI_EMBED_DIM,
+        }
+        try:
+            resp = self._get_http().post(
+                url,
+                headers={"x-goog-api-key": GEMINI_API_KEY},
+                json=payload,
+            )
+            resp.raise_for_status()
+            values = resp.json().get("embedding", {}).get("values")
+            if not isinstance(values, list):
+                return None
+            return _l2_normalize([float(x) for x in values])
+        except Exception as exc:
+            logger.warning("Gemini embedContent gagal (%s): %s", GEMINI_EMBED_MODEL, exc)
+            return None
+
+    def _retrieve_supabase(self, q_vec: List[float], top_k: int) -> Optional[List[str]]:
+        if not self._use_supabase:
+            return None
+
+        url = f"{SUPABASE_URL}/rest/v1/rpc/{SUPABASE_RPC_NAME}"
+        headers = {
+            "apikey": SUPABASE_KEY,
+            "Authorization": f"Bearer {SUPABASE_KEY}",
+            "Content-Type": "application/json",
+        }
+        payload: dict[str, Any] = {
+            "query_embedding": q_vec,
+            "match_threshold": RAG_MATCH_THRESHOLD,
+            "match_count": top_k,
+        }
+
+        try:
+            http = self._get_http()
+            resp = http.post(url, headers=headers, json=payload)
+
+            # Fallback if RPC signature omits match_threshold
+            if resp.status_code == 404:
+                resp = http.post(
+                    url,
+                    headers=headers,
+                    json={"query_embedding": q_vec, "match_count": top_k},
+                )
+
+            # Fallback if PostgREST expects pgvector string literal
+            if resp.status_code == 400:
+                resp = http.post(
+                    url,
+                    headers=headers,
+                    json={**payload, "query_embedding": json.dumps(q_vec)},
+                )
+
+            resp.raise_for_status()
+            rows = resp.json()
+            if not isinstance(rows, list):
+                return None
+            return [str(r["content"]).strip() for r in rows if isinstance(r, dict) and r.get("content")]
+        except Exception as exc:
+            logger.warning("Supabase RPC %s gagal, fallback ke vektor lokal: %s", SUPABASE_RPC_NAME, exc)
+            return None
+
+    def _retrieve_local(self, q_vec: List[float], top_k: int) -> List[str]:
+        if not self.kb_vectors:
+            return self.chunks[:top_k]
+
+        dim = len(q_vec)
+        scored: list[tuple[float, str]] = []
+        for item in self.kb_vectors:
+            emb = item["embedding"]
+            if len(emb) != dim:
+                continue
+            score = sum(a * b for a, b in zip(q_vec, emb))
+            scored.append((score, item["content"]))
+
+        if not scored:
+            return self.chunks[:top_k]
+
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+        above_threshold = [content for score, content in scored if score >= RAG_MATCH_THRESHOLD]
+        if above_threshold:
+            return above_threshold[:top_k]
+        return [content for _, content in scored[:top_k]]
+
+    def retrieve(self, query: str, top_k: int = RAG_TOP_K) -> List[str]:
+        q_vec = self._embed_query(query)
+        if q_vec is None:
+            return self.chunks[:top_k]
+
+        if self._use_supabase:
+            supa_chunks = self._retrieve_supabase(q_vec, top_k)
+            if supa_chunks is not None:
+                return supa_chunks if supa_chunks else self._retrieve_local(q_vec, top_k)
+
+        if self.kb_vectors:
+            return self._retrieve_local(q_vec, top_k)
+
+        return self.chunks[:top_k]
+
+    def generate(self, user_message: str, structured_context: str) -> Optional[str]:
+        if not GEMINI_API_KEY or not self.ready:
+            return None
+
+        retrieved = self.retrieve(user_message, top_k=RAG_TOP_K)
         context_block = structured_context.strip()
         if retrieved:
-            context_block += "\n\nREFERENSI KNOWLEDGE BASE (FAISS):\n- " + "\n- ".join(retrieved)
+            context_block += "\n\nREFERENSI KNOWLEDGE BASE:\n- " + "\n- ".join(retrieved)
 
         prompt = (
             f"KONTEKS FAKTA JEMPOL BAKERY:\n{context_block}\n\n"
@@ -217,23 +323,31 @@ class RagEngine:
             "JAWABAN ASISTEN:"
         )
 
-        config = None
-        if genai_types is not None:
-            config = genai_types.GenerateContentConfig(
-                system_instruction=SYSTEM_PROMPT,
-                temperature=0.2,
-                max_output_tokens=220,
-                http_options={"timeout": RAG_TIMEOUT_MS},
-            )
+        body = {
+            "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "temperature": 0.2,
+                "maxOutputTokens": 220,
+            },
+        }
 
-        for model_name in [GEMINI_MODEL, GEMINI_FALLBACK_MODEL]:
+        models_to_try = list(dict.fromkeys([GEMINI_MODEL, GEMINI_FALLBACK_MODEL]))
+        http = self._get_http()
+        for model_name in models_to_try:
             try:
-                resp = self.client.models.generate_content(
-                    model=model_name,
-                    contents=prompt,
-                    config=config,
+                resp = http.post(
+                    f"{GEMINI_API_BASE}/{model_name}:generateContent",
+                    headers={"x-goog-api-key": GEMINI_API_KEY},
+                    json=body,
                 )
-                text = (resp.text or "").strip()
+                resp.raise_for_status()
+                data = resp.json()
+                candidates = data.get("candidates") or []
+                if not candidates:
+                    continue
+                parts = candidates[0].get("content", {}).get("parts") or []
+                text = "".join(str(p.get("text", "")) for p in parts if isinstance(p, dict)).strip()
                 if text:
                     return text
             except Exception as exc:

@@ -1,11 +1,11 @@
-# Jempol Bakery AI Chatbot API
+# Jempol Bakery AI Chatbot API (Vercel Serverless Lite)
 
-REST API FastAPI untuk chatbot pelanggan **UMKM Jempol Bakery (Samarinda)** — Capstone Asah 2026 (Tim A26-CS083).
+REST API FastAPI ringan (~15–20 MB bundle) untuk chatbot pelanggan **UMKM Jempol Bakery (Samarinda)** — Capstone Asah 2026 (Tim A26-CS083).
 
 ## Fitur Utama
-- **Intent Classification (`scikit-learn==1.6.1`)**: TF-IDF word+char + Logistic Regression untuk 6 intent (`tanya_produk`, `rekomendasi`, `pemesanan`, `keluhan`, `info_toko`, `di_luar_topik`).
-- **Catalog & Guardrails**: Fuzzy lookup (`rapidfuzz`), rekomendasi budget + best seller, info 5 lokasi resmi, serta guardrail stok real-time, data internal, dan kompetitor.
-- **RAG (`faiss-cpu` + `google-genai`)**: Opsional jika `GEMINI_API_KEY` diisi, dengan fallback otomatis ke template.
+- **Intent Classification (Pure Python)**: Inference TF-IDF word+char + Logistic Regression langsung dari `intent_model_lite.json.gz` (~108 KB) tanpa `scikit-learn`/`numpy`/`scipy`.
+- **Catalog & Guardrails**: Lookup produk dari `produk.csv` (stdlib `csv` + `difflib`), rekomendasi budget + best seller, info 5 lokasi resmi, serta guardrail stok real-time, data internal, dan kompetitor.
+- **RAG (`Supabase pgvector` + `kb_vectors.json` + Gemini REST API)**: Embedding `gemini-embedding-001` (768 dim) melalui `httpx`, retrieval via RPC Supabase `match_kb_chunks` dengan fallback otomatis ke `kb_vectors.json` lokal dan template.
 - **API Docs**: Scalar UI di `/docs`.
 
 ## Endpoints
@@ -24,7 +24,7 @@ Copy-Item .env.example .env
 uvicorn app:app --host 0.0.0.0 --port 7860
 ```
 
-## Deploy (Azure Container Apps)
-- Build menggunakan `Dockerfile` (port default `7860`).
-- Set environment variables: `SERVICE_SECRET` dan (opsional) `GEMINI_API_KEY`.
-- Aktifkan Ingress eksternal ke target port `7860`.
+## Deploy (Vercel Serverless)
+- Root directory: `chatbot`
+- Konfigurasi fungsi di `vercel.json` (`app.py`, `maxDuration: 15`).
+- Set environment variables: `SERVICE_SECRET`, dan opsional `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (atau `SUPABASE_ANON_KEY`).

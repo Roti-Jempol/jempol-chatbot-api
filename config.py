@@ -8,19 +8,31 @@ except ImportError:
     pass
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "intent_model.joblib"
+MODEL_PATH = BASE_DIR / "intent_model_lite.json.gz"
 MODEL_INFO_PATH = BASE_DIR / "model_info.json"
 PRODUK_PATH = BASE_DIR / "produk.csv"
 POPULER_PATH = BASE_DIR / "populer.json"
 INFO_TOKO_PATH = BASE_DIR / "info_toko.json"
-RAG_INDEX_PATH = BASE_DIR / "rag_index.faiss"
-RAG_CHUNKS_PATH = BASE_DIR / "rag_chunks.json"
+KB_VECTORS_PATH = BASE_DIR / "kb_vectors.json"
 
 SERVICE_SECRET = os.getenv("SERVICE_SECRET", "jempol-secret-dev")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-2.0-flash")
-GEMINI_EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "text-embedding-004")
+GEMINI_EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
+GEMINI_EMBED_DIM = int(os.getenv("GEMINI_EMBED_DIM", "768"))
+
+SUPABASE_URL = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_KEY = (
+    os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+    or os.getenv("SUPABASE_ANON_KEY")
+    or os.getenv("SUPABASE_KEY")
+    or ""
+).strip()
+SUPABASE_RPC_NAME = os.getenv("SUPABASE_RPC_NAME", "match_kb_chunks").strip()
+RAG_MATCH_THRESHOLD = float(os.getenv("RAG_MATCH_THRESHOLD", "0.35"))
+RAG_TOP_K = int(os.getenv("RAG_TOP_K", "4"))
+
 DEFAULT_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.5"))
 RAG_TIMEOUT_MS = int(os.getenv("RAG_TIMEOUT_MS", "3800"))
 

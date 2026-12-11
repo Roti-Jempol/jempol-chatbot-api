@@ -1,21 +1,14 @@
+import csv
+import difflib
 import json
 import logging
 import re
 from pathlib import Path
 from typing import List, Optional
 
-import pandas as pd
-
 from config import IG_HANDLE, WA_NUMBER
 from services.intent import preprocess
 from services.rag import RagEngine
-
-try:
-    from rapidfuzz import fuzz, process as rf_process
-    HAS_RAPIDFUZZ = True
-except ImportError:
-    import difflib
-    HAS_RAPIDFUZZ = False
 
 logger = logging.getLogger("jempol-chatbot-api.catalog")
 
@@ -67,6 +60,25 @@ def format_rp(amount: int) -> str:
     return f"Rp{int(amount):,}".replace(",", ".")
 
 
+def _fuzzy_score_product(query_phrase: str, product_name: str) -> float:
+    """Compute best difflib similarity against full product name or its word/bigram parts."""
+    pname_low = product_name.lower()
+    best = difflib.SequenceMatcher(None, query_phrase, pname_low).ratio()
+    if len(query_phrase) < 4:
+        return best if best >= 0.72 else 0.0
+
+    words = pname_low.split()
+    candidates = [w for w in words if len(w) >= 4]
+    candidates.extend(" ".join(words[i : i + 2]) for i in range(len(words) - 1))
+    part_best = max(
+        (difflib.SequenceMatcher(None, query_phrase, part).ratio() for part in candidates),
+        default=0.0,
+    )
+    if best >= 0.72 or part_best >= 0.80:
+        return max(best, part_best)
+    return 0.0
+
+
 class CatalogService:
     def __init__(self) -> None:
         self.produk_list: List[dict] = []
@@ -76,7 +88,17 @@ class CatalogService:
 
     def load(self, produk_path: Path, populer_path: Path, info_toko_path: Path) -> None:
         if produk_path.exists():
-            self.produk_list = pd.read_csv(produk_path).to_dict(orient="records")
+            rows: List[dict] = []
+            with produk_path.open("r", encoding="utf-8-sig", newline="") as fh:
+                for row in csv.DictReader(fh):
+                    rows.append({
+                        "id_produk": str(row.get("id_produk", "")).strip(),
+                        "nama_produk": str(row.get("nama_produk", "")).strip(),
+                        "kategori": str(row.get("kategori", "")).strip(),
+                        "harga_jual": int(float(row.get("harga_jual", 0))),
+                        "daya_tahan_hari": int(float(row.get("daya_tahan_hari", 2))),
+                    })
+            self.produk_list = rows
             logger.info("Katalog dimuat: %d produk", len(self.produk_list))
 
         if populer_path.exists():
@@ -148,17 +170,14 @@ class CatalogService:
         tokens = [w for w in cleaned_q.split() if w not in stopwords and len(w) >= 3]
         if tokens:
             query_phrase = " ".join(tokens)
-            names = [p["nama_produk"] for p in self.produk_list]
-            if HAS_RAPIDFUZZ:
-                hits = rf_process.extract(query_phrase, names, scorer=fuzz.WRatio, limit=3)
-                for name, score, _ in hits:
-                    if score >= 78:
-                        p = prod_by_name[name.lower()]
-                        matched_by_id[p["id_produk"]] = p
-            else:
-                for name in difflib.get_close_matches(query_phrase, names, n=3, cutoff=0.72):
-                    p = prod_by_name[name.lower()]
-                    matched_by_id[p["id_produk"]] = p
+            scored_hits: list[tuple[float, dict]] = []
+            for p in self.produk_list:
+                score = _fuzzy_score_product(query_phrase, p["nama_produk"])
+                if score > 0.0:
+                    scored_hits.append((score, p))
+            scored_hits.sort(key=lambda item: item[0], reverse=True)
+            for _, p in scored_hits[:3]:
+                matched_by_id[p["id_produk"]] = p
 
         if matched_by_id:
             return list(matched_by_id.values())[:limit], is_full_menu

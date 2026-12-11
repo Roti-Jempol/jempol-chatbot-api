@@ -2,6 +2,9 @@
 .gitignore
 .venv/
 .env
+.env.local
+.env.*.local
+.vercel/
 __pycache__/
 **/__pycache__/
 *.py[cod]
