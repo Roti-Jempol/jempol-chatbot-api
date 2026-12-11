@@ -332,7 +332,15 @@ class RagEngine:
 
         models_to_try = list(
             dict.fromkeys(
-                m for m in (GEMINI_MODEL, GEMINI_FALLBACK_MODEL, "gemini-3.5-flash-lite", "gemini-flash-latest") if m
+                m
+                for m in (
+                    GEMINI_MODEL,
+                    GEMINI_FALLBACK_MODEL,
+                    "gemini-3.1-flash-lite",
+                    "gemini-3.5-flash-lite",
+                    "gemini-flash-lite-latest",
+                )
+                if m
             )
         )
         http = self._get_http()

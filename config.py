@@ -17,8 +17,8 @@ KB_VECTORS_PATH = BASE_DIR / "kb_vectors.json"
 
 SERVICE_SECRET = os.getenv("SERVICE_SECRET", "jempol-secret-dev").strip()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
-GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-flash-latest")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
+GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 GEMINI_EMBED_MODEL = os.getenv("GEMINI_EMBED_MODEL", "gemini-embedding-001")
 GEMINI_EMBED_DIM = int(os.getenv("GEMINI_EMBED_DIM", "768"))
 
@@ -34,7 +34,7 @@ RAG_MATCH_THRESHOLD = float(os.getenv("RAG_MATCH_THRESHOLD", "0.35"))
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "4"))
 
 DEFAULT_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.5"))
-RAG_TIMEOUT_MS = int(os.getenv("RAG_TIMEOUT_MS", "5000"))
+RAG_TIMEOUT_MS = int(os.getenv("RAG_TIMEOUT_MS", "7000"))
 
 IG_HANDLE = "@jempolbakery.smd"
 WA_NUMBER = "082323625549"
